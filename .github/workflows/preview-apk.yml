@@ -105,20 +105,17 @@ jobs:
             printf 'LISTEN_TOGETHER_SERVER=%s\n' "$LISTEN_TOGETHER_SERVER" >> local.properties
           fi
 
-      - name: Restore persistent Preview signing key
+      - name: Generate Preview signing key
         shell: bash
-        env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "::error::Missing DEBUG_KEYSTORE_BASE64"
-            exit 1
-          fi
           umask 077
-          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > "ci-debug.keystore"
-          keytool -list -keystore "ci-debug.keystore" \
-            -storepass android -alias androiddebugkey >/dev/null
+          keytool -genkeypair -v \
+            -keystore "ci-debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=VIANA Music Preview,O=VIANA,C=PH"
 
       - name: Assemble signed ARM64 Preview APK
         env:
