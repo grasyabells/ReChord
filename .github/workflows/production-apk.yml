@@ -42,8 +42,15 @@ jobs:
             echo "::error::Add VIANA_KEYSTORE_BASE64 and VIANA_KEYSTORE_PASSWORD in Settings > Secrets and variables > Actions, then run this workflow again."
             exit 1
           fi
-          printf '%s' "$VIANA_KEYSTORE_BASE64" | base64 --decode > viana-release-key.jks
-          keytool -list -keystore viana-release-key.jks -storepass "$VIANA_KEYSTORE_PASSWORD" -alias viana-release >/dev/null
+          echo "Checking keystore encoding..."
+          printf '%s' "$VIANA_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > viana-release-key.jks
+          test -s viana-release-key.jks
+          echo "Keystore decoded; checking password and alias..."
+          if ! keytool -list -keystore viana-release-key.jks -storepass "$VIANA_KEYSTORE_PASSWORD" -alias viana-release >/dev/null 2>&1; then
+            echo "::error::Keystore decoded, but password or alias verification failed. Recheck VIANA_KEYSTORE_PASSWORD and ensure it matches the supplied VIANA release key."
+            exit 1
+          fi
+          echo "Permanent signing key verified."
           cat > keystore.properties <<EOF
           storeFile=viana-release-key.jks
           storePassword=$VIANA_KEYSTORE_PASSWORD
