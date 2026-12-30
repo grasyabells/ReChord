@@ -35,7 +35,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.music.rechord"
+        applicationId = "com.viana.music"
         // Wear OS 3, the oldest a Galaxy Watch 4 ever shipped with.
         minSdk = 30
         targetSdk = 36
@@ -53,7 +53,7 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.rechord.preview"
+            applicationId = "com.viana.music.preview"
             resValue("string", "app_name", "VIANA Music Preview")
         }
         create("prod") {
