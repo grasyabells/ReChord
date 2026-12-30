@@ -2,6 +2,11 @@ name: VIANA Music Production APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - viana-rebrand
+    paths:
+      - .github/workflows/production-apk.yml
 
 permissions:
   contents: write
