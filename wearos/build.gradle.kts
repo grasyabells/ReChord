@@ -16,8 +16,8 @@ plugins {
  *
  * It has to share the phone app's application id *and* signing key, because the
  * Wearable Data Layer only delivers between apps that match on both. So:
- *   dev  -> com.rechord.preview   pairs only with the phone's dev build
- *   prod -> com.music.rechord pairs only with the phone's prod build
+ *   dev  -> com.viana.music.preview   pairs only with the phone's dev build
+ *   prod -> com.viana.music pairs only with the phone's prod build
  * and each build type is signed exactly the way the phone's is (debug key for
  * debug, the release keystore for release), so a watch build pairs with the
  * phone build of the same variant.
@@ -54,11 +54,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.rechord.preview"
-            resValue("string", "app_name", "ReChord Preview")
+            resValue("string", "app_name", "VIANA Music Preview")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "ReChord")
+            resValue("string", "app_name", "VIANA Music")
         }
     }
 
