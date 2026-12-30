@@ -1,4 +1,5 @@
 name: VIANA Music Preview APK
+# CI build trigger for the viana-rebrand branch.
 run-name: VIANA Music Preview APK · ${{ github.ref_name }} (#${{ github.run_number }})
 
 on:
