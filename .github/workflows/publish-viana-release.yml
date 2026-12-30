@@ -1,0 +1,51 @@
+name: Publish VIANA Music Preview Release
+
+on:
+  push:
+    branches:
+      - viana-rebrand
+    paths:
+      - '.github/workflows/publish-viana-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish verified VIANA APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download successful preview build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh run download 52681628453 \
+            --repo "${GITHUB_REPOSITORY}" \
+            --name "VIANA-Music-Preview-v1.33.0-b4-20261230-arm64.apk" \
+            --dir release-assets
+          test -s release-assets/VIANA-Music-Preview-v1.33.0-b4-20261230-arm64.apk
+          file release-assets/VIANA-Music-Preview-v1.33.0-b4-20261230-arm64.apk
+
+      - name: Verify APK file and checksum
+        run: |
+          set -euo pipefail
+          APK="release-assets/VIANA-Music-Preview-v1.33.0-b4-20261230-arm64.apk"
+          test "$(head -c 2 "$APK")" = "$(printf '\\x50\\x4b')"
+          sha256sum "$APK"
+
+      - name: Create permanent GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v1.33.0-preview-b4 \
+            "release-assets/VIANA-Music-Preview-v1.33.0-b4-20261230-arm64.apk" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "VIANA Music Preview v1.33.0 (Build 4)" \
+            --notes "VIANA Music Android Preview APK. Package: com.viana.music.preview. ARM64 build. SHA-256: 82ed60aced18c3f6f35852e6c2e00f538b06631ae64cf8f177ee9e508016a949
+
+          This is a preview build. Future updates may require uninstalling the previous preview if the signing key changes."
