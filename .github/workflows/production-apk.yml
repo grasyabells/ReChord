@@ -1,6 +1,10 @@
 name: VIANA Music Production APK
 
 on:
+  push:
+    branches: [viana-rebrand]
+    paths:
+      - ".github/workflows/production-apk.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,7 +16,7 @@ concurrency:
 
 jobs:
   build-and-publish:
-    name: Build and publish signed production APK
+    name: Build and publish one-time production APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -27,27 +31,21 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Configure persistent production signing key
-        env:
-          VIANA_KEYSTORE_BASE64: ${{ secrets.VIANA_KEYSTORE_BASE64 }}
-          VIANA_STORE_PASSWORD: ${{ secrets.VIANA_STORE_PASSWORD }}
-          VIANA_KEY_ALIAS: ${{ secrets.VIANA_KEY_ALIAS }}
-          VIANA_KEY_PASSWORD: ${{ secrets.VIANA_KEY_PASSWORD }}
+      - name: Create one-time signing key
         run: |
           set -euo pipefail
-          for name in VIANA_KEYSTORE_BASE64 VIANA_STORE_PASSWORD VIANA_KEY_ALIAS VIANA_KEY_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing GitHub Actions secret: $name"
-              exit 1
-            fi
-          done
-          printf '%s' "$VIANA_KEYSTORE_BASE64" | base64 --decode > viana-release.jks
-          test -s viana-release.jks
+          keytool -genkeypair -v \
+            -keystore viana-one-time-release.jks \
+            -storepass "${{ secrets.GITHUB_TOKEN }}" \
+            -keypass "${{ secrets.GITHUB_TOKEN }}" \
+            -alias viana-onetime \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=VIANA Music, OU=Release, O=VIANA, L=Angat, ST=Bulacan, C=PH"
           cat > keystore.properties <<EOF
-          storeFile=viana-release.jks
-          storePassword=$VIANA_STORE_PASSWORD
-          keyAlias=$VIANA_KEY_ALIAS
-          keyPassword=$VIANA_KEY_PASSWORD
+          storeFile=viana-one-time-release.jks
+          storePassword=${{ secrets.GITHUB_TOKEN }}
+          keyAlias=viana-onetime
+          keyPassword=${{ secrets.GITHUB_TOKEN }}
           EOF
 
       - name: Configure optional service values
@@ -91,17 +89,15 @@ jobs:
           cp "$arm64" release-assets/VIANA-Music-v1.33.0_arm64-v8a.apk
           sha256sum release-assets/*.apk | tee release-assets/SHA256SUMS.txt
 
-      - name: Publish production release
+      - name: Publish one-time production release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v1.33.0 \
+          gh release create v1.33.0-one-time \
             release-assets/VIANA-Music-v1.33.0.apk \
             release-assets/VIANA-Music-v1.33.0_arm64-v8a.apk \
             release-assets/SHA256SUMS.txt \
             --repo "${GITHUB_REPOSITORY}" \
             --title "VIANA Music v1.33.0" \
-            --notes "VIANA Music production Android release. Package: com.viana.music.
-
-          Includes a universal APK and an ARM64-optimized APK. In-app update checks are enabled; users will be prompted when a newer release is published. Android requires the user to confirm installation."
+            --notes "One-time VIANA Music production Android build. Package: com.viana.music. This build uses a one-time signing key; future builds will not install as updates over this APK. No in-app update service is promised."
