@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
-        android:label="VIANA Music Preview"
+        android:label="VIANA Music"
         android:usesCleartextTraffic="true"
         tools:replace="android:label,android:usesCleartextTraffic" />
 </manifest>
