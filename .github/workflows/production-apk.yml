@@ -105,3 +105,5 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --title "VIANA Music v1.33.1" \
             --notes "VIANA Music production Android update. Package: com.viana.music. Signed with the permanent VIANA release key so future releases can install in-place through the in-app updater."
+
+# Signing configuration remains unchanged; this commit retriggers the production build.
