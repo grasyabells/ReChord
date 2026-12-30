@@ -1,0 +1,107 @@
+name: VIANA Music Production APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viana-production-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build and publish signed production APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure persistent production signing key
+        env:
+          VIANA_KEYSTORE_BASE64: ${{ secrets.VIANA_KEYSTORE_BASE64 }}
+          VIANA_STORE_PASSWORD: ${{ secrets.VIANA_STORE_PASSWORD }}
+          VIANA_KEY_ALIAS: ${{ secrets.VIANA_KEY_ALIAS }}
+          VIANA_KEY_PASSWORD: ${{ secrets.VIANA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in VIANA_KEYSTORE_BASE64 VIANA_STORE_PASSWORD VIANA_KEY_ALIAS VIANA_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$VIANA_KEYSTORE_BASE64" | base64 --decode > viana-release.jks
+          test -s viana-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=viana-release.jks
+          storePassword=$VIANA_STORE_PASSWORD
+          keyAlias=$VIANA_KEY_ALIAS
+          keyPassword=$VIANA_KEY_PASSWORD
+          EOF
+
+      - name: Configure optional service values
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LISTEN_TOGETHER_SERVER: ${{ secrets.LISTEN_TOGETHER_SERVER }}
+        run: |
+          {
+            printf 'LASTFM_API_KEY=%s\nLASTFM_SECRET=%s\n' "$LASTFM_API_KEY" "$LASTFM_SECRET"
+            if [ -n "$LISTEN_TOGETHER_SERVER" ]; then
+              printf 'LISTEN_TOGETHER_SERVER=%s\n' "$LISTEN_TOGETHER_SERVER"
+            fi
+          } > local.properties
+
+      - name: Build production release APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleProdRelease --build-cache --parallel --max-workers=4 --stacktrace
+
+      - name: Verify production APKs and prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLS="$ANDROID_HOME/build-tools/$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          APK_DIR="app/build/outputs/apk/prod/release"
+          mkdir -p release-assets
+          universal=$(find "$APK_DIR" -maxdepth 1 -type f -name '*universal*.apk' -print -quit)
+          arm64=$(find "$APK_DIR" -maxdepth 1 -type f -name '*arm64-v8a*.apk' -print -quit)
+          if [ -z "$universal" ] || [ -z "$arm64" ]; then
+            echo "::error::Expected universal and ARM64 production APKs"
+            ls -la "$APK_DIR"
+            exit 1
+          fi
+          for apk in "$universal" "$arm64"; do
+            "$TOOLS/apksigner" verify --verbose "$apk"
+            info=$("$TOOLS/aapt" dump badging "$apk")
+            grep -q "package: name='com.viana.music' " <<< "$info"
+          done
+          cp "$universal" release-assets/VIANA-Music-v1.33.0.apk
+          cp "$arm64" release-assets/VIANA-Music-v1.33.0_arm64-v8a.apk
+          sha256sum release-assets/*.apk | tee release-assets/SHA256SUMS.txt
+
+      - name: Publish production release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v1.33.0 \
+            release-assets/VIANA-Music-v1.33.0.apk \
+            release-assets/VIANA-Music-v1.33.0_arm64-v8a.apk \
+            release-assets/SHA256SUMS.txt \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "VIANA Music v1.33.0" \
+            --notes "VIANA Music production Android release. Package: com.viana.music.
+
+          Includes a universal APK and an ARM64-optimized APK. In-app update checks are enabled; users will be prompted when a newer release is published. Android requires the user to confirm installation."
