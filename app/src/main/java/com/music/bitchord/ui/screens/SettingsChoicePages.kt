@@ -307,7 +307,7 @@ internal fun SettingsCategoryList(localOnly: Boolean = false, onOpen: (SettingsC
     }
 }
 
-private const val SUPPORT_DEVELOPER_URL = "https://buymeacoffee.com/dabestakoh"
+private const val SUPPORT_DEVELOPER_URL = "https://github.com/grasyabells"
 private const val REPO_URL = "https://github.com/dabestakoh/ReChord"
 private const val LICENSE_URL = "$REPO_URL/blob/main/LICENSE"
 private const val NOTICE_URL = "$REPO_URL/blob/main/NOTICE"
