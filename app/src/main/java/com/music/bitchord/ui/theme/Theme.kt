@@ -26,15 +26,15 @@ import com.music.bitchord.data.settings.AppFont
 val AccentRed = Color(0xFFFA2D48)
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Color.Black,
-    primaryContainer = Color(0xFF2C2C2E),
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFFD1D1D6),
+    primary = Color(0xFFB7F34A),
+    onPrimary = Color(0xFF10130A),
+    primaryContainer = Color(0xFF293719),
+    onPrimaryContainer = Color(0xFFE5F7C7),
+    secondary = Color(0xFFD0F58A),
     onSecondary = Color.Black,
     secondaryContainer = Color(0xFF242426),
     onSecondaryContainer = Color.White,
-    tertiary = Color(0xFFAEAEB2),
+    tertiary = Color(0xFF9FCB55),
     onTertiary = Color.Black,
     tertiaryContainer = Color(0xFF1C1C1E),
     onTertiaryContainer = Color.White,
@@ -66,15 +66,15 @@ private val AmoledColors = DarkColors.copy(
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = Color(0xFF496B16),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE5E5EA),
-    onPrimaryContainer = Color.Black,
-    secondary = Color(0xFF3A3A3C),
+    primaryContainer = Color(0xFFE7F5D0),
+    onPrimaryContainer = Color(0xFF1D2A0B),
+    secondary = Color(0xFF587A24),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFECECF0),
     onSecondaryContainer = Color.Black,
-    tertiary = Color(0xFF636366),
+    tertiary = Color(0xFF6D8D37),
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFF2F2F7),
     onTertiaryContainer = Color.Black,
