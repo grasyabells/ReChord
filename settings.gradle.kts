@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BitChord"
+rootProject.name = "VIANA Music"
 include(":shared")
 include(":sharedUi")
 
